@@ -57,11 +57,13 @@ def test_load_questions_parses_yaml(tmp_path):
     qs = load_questions(p)
     assert qs == [Question(id="skincare-01", category="skincare", text="敏感肌防曬推薦？")]
 
+
 def test_duplicate_ids_rejected(tmp_path):
     p = tmp_path / "q.yaml"
     p.write_text("- {id: a, category: tech, text: x}\n- {id: a, category: tech, text: y}\n", encoding="utf-8")
     with pytest.raises(ValueError, match="duplicate"):
         load_questions(p)
+
 
 def test_repo_question_bank_is_valid():
     qs = load_questions()
@@ -112,27 +114,50 @@ Schema（表與關鍵欄位，型別由實作者定）：
 def test_create_round_is_idempotent(conn):
     assert create_round(conn, "2026-W50") == create_round(conn, "2026-W50")
 
+
 def test_insert_answer_writes_citations_and_existing_pairs(conn):
     upsert_questions(conn, [Question(id="tech-01", category="tech", text="x")])
     r = create_round(conn, "2026-W50")
-    ans = CollectedAnswer(question_id="tech-01", platform="chatgpt", status="ok", text="A 很好",
-                          raw={"k": 1}, citations=[Citation(url="https://a.com/x", title="A", position=0)])
+    ans = CollectedAnswer(
+        question_id="tech-01",
+        platform="chatgpt",
+        status="ok",
+        text="A 很好",
+        raw={"k": 1},
+        citations=[Citation(url="https://a.com/x", title="A", position=0)],
+    )
     insert_answer(conn, r, ans)
     assert existing_pairs(conn, r) == {("tech-01", "chatgpt")}
     assert conn.execute("select count(*) from citations").fetchone()[0] == 1
 
+
 def test_failed_answers_do_not_count_as_existing(conn):
     upsert_questions(conn, [Question(id="tech-01", category="tech", text="x")])
     r = create_round(conn, "2026-W50")
-    insert_answer(conn, r, CollectedAnswer(question_id="tech-01", platform="gemini", status="failed",
-                                           text=None, raw={}, citations=[], error="timeout"))
+    insert_answer(
+        conn,
+        r,
+        CollectedAnswer(
+            question_id="tech-01",
+            platform="gemini",
+            status="failed",
+            text=None,
+            raw={},
+            citations=[],
+            error="timeout",
+        ),
+    )
     assert existing_pairs(conn, r) == set()
 
-def test_second_ok_answer_for_same_pair_rejected(conn):
-    ...  # 同一 (round, question, platform) 寫兩次 ok → 拋 psycopg.errors.UniqueViolation
 
-def test_urls_due_for_fetch_skips_recently_fetched(conn):
-    ...  # 一個網址 3 天前抓過、一個沒抓過 → 只回傳沒抓過的那個
+def test_second_ok_answer_for_same_pair_rejected(
+    conn,
+): ...  # 同一 (round, question, platform) 寫兩次 ok → 拋 psycopg.errors.UniqueViolation
+
+
+def test_urls_due_for_fetch_skips_recently_fetched(
+    conn,
+): ...  # 一個網址 3 天前抓過、一個沒抓過 → 只回傳沒抓過的那個
 ```
 
 - [ ] **Step 3:** 在 `.env` 設好 `TEST_DATABASE_URL` 後跑 `uv run pytest tests/test_db.py -v`，預期 FAIL。
@@ -158,19 +183,25 @@ def test_urls_due_for_fetch_skips_recently_fetched(conn):
 - [ ] **Step 1: 寫失敗的測試**
 
 ```python
-@pytest.mark.parametrize("raw,expected", [
-    ("https://Example.com/a?utm_source=x&id=3#top", "https://example.com/a?id=3"),
-    ("https://example.com/a/?gclid=1&fbclid=2", "https://example.com/a/"),
-    ("http://example.com/a?b=2&a=1", "http://example.com/a?a=1&b=2"),
-    ("https://example.com/a?srsltid=abc", "https://example.com/a"),
-])
+@pytest.mark.parametrize(
+    "raw,expected",
+    [
+        ("https://Example.com/a?utm_source=x&id=3#top", "https://example.com/a?id=3"),
+        ("https://example.com/a/?gclid=1&fbclid=2", "https://example.com/a/"),
+        ("http://example.com/a?b=2&a=1", "http://example.com/a?a=1&b=2"),
+        ("https://example.com/a?srsltid=abc", "https://example.com/a"),
+    ],
+)
 def test_normalize_url(raw, expected):
     assert normalize_url(raw) == expected
 
+
 def test_dedupe_citations_keeps_first_and_renumbers():
-    cits = [Citation(url="https://a.com/x?utm_source=g", title="A", position=0),
-            Citation(url="https://b.com", title="B", position=1),
-            Citation(url="https://a.com/x", title="A2", position=2)]
+    cits = [
+        Citation(url="https://a.com/x?utm_source=g", title="A", position=0),
+        Citation(url="https://b.com", title="B", position=1),
+        Citation(url="https://a.com/x", title="A2", position=2),
+    ]
     out = dedupe_citations(cits)
     assert [(c.url, c.position) for c in out] == [("https://a.com/x", 0), ("https://b.com/", 1)]
 ```
@@ -211,17 +242,22 @@ def test_parse_chatgpt_extracts_text_and_citations():
     assert ans.text and len(ans.citations) >= 1
     assert all("utm_" not in c.url for c in ans.citations)
 
+
 def test_parse_gemini_resolves_redirects():
     raw = json.loads(Path("tests/fixtures/gemini_response.json").read_text(encoding="utf-8"))
     ans = parse_gemini("skincare-01", raw, resolve=lambda u: "https://real.example/page")
     assert ans.citations and all(c.url == "https://real.example/page" for c in ans.citations[:1])
     assert all("vertexaisearch" not in c.url for c in ans.citations)
 
+
 def test_resolve_redirect_falls_back_on_error():
     transport = httpx.MockTransport(lambda req: httpx.Response(500))
     with httpx.Client(transport=transport) as c:
-        assert resolve_redirect("https://vertexaisearch.cloud.google.com/grounding-api-redirect/x", c) \
+        assert (
+            resolve_redirect("https://vertexaisearch.cloud.google.com/grounding-api-redirect/x", c)
             == "https://vertexaisearch.cloud.google.com/grounding-api-redirect/x"
+        )
+
 
 @pytest.mark.live
 def test_live_chatgpt_smoke(): ...  # 真打一次，status == "ok"
@@ -254,12 +290,13 @@ def test_live_chatgpt_smoke(): ...  # 真打一次，status == "ok"
 - [ ] **Step 2: 寫失敗的測試**
 
 ```python
-def test_parse_ai_mode_ok(): ...          # status == "ok"、text 非空、citations >= 1
-def test_parse_ai_overview_ok(): ...      # 同上
+def test_parse_ai_mode_ok(): ...  # status == "ok"、text 非空、citations >= 1
+def test_parse_ai_overview_ok(): ...  # 同上
 def test_missing_overview_is_not_shown():
     raw = json.loads(Path("tests/fixtures/serpapi_no_overview.json").read_text(encoding="utf-8"))
     ans = parse_ai_overview("tech-01", raw)
     assert ans.status == "not_shown" and ans.text is None and ans.citations == []
+
 
 def test_serpapi_error_payload_is_failed():
     ans = parse_ai_mode("tech-01", {"error": "Invalid API key"})
@@ -294,22 +331,29 @@ def test_serpapi_error_payload_is_failed():
 
 ```python
 class FakeCollector:
-    def __init__(self, platform, behavior): self.platform, self.behavior, self.calls = platform, behavior, 0
+    def __init__(self, platform, behavior):
+        self.platform, self.behavior, self.calls = platform, behavior, 0
+
     required_env = ()
+
     def collect(self, q):
         self.calls += 1
         return self.behavior(q, self.calls)
 
+
 def test_rerun_only_fills_missing_pairs(conn, two_questions):
-    flaky = FakeCollector("gemini", lambda q, n: raise_(RuntimeError()) if q.id == "tech-02" else ok(q, "gemini"))
+    flaky = FakeCollector(
+        "gemini", lambda q, n: raise_(RuntimeError()) if q.id == "tech-02" else ok(q, "gemini")
+    )
     s1 = run_round(conn, "2026-W50", two_questions, [flaky])
     assert (s1.ok, s1.failed) == (1, 1)
     fixed = FakeCollector("gemini", lambda q, n: ok(q, "gemini"))
     s2 = run_round(conn, "2026-W50", two_questions, [fixed])
     assert (s2.ok, s2.skipped_existing) == (1, 1) and fixed.calls == 1
 
+
 def test_retries_three_times_then_records_failed(conn, two_questions): ...  # calls == 3 每題、failed 列存在
-def test_not_shown_is_not_retried(conn, two_questions): ...                # calls == 1、not_shown == 2
+def test_not_shown_is_not_retried(conn, two_questions): ...  # calls == 1、not_shown == 2
 def test_available_collectors_skips_platform_without_key(caplog):
     cs = available_collectors({"OPENAI_API_KEY": "x"})
     assert [c.platform for c in cs] == ["chatgpt"]
@@ -344,19 +388,35 @@ def test_available_collectors_skips_platform_without_key(caplog):
 - [ ] **Step 1: 寫失敗的測試**（`httpx.MockTransport`）
 
 ```python
-@pytest.mark.parametrize("resp,status", [
-    (httpx.Response(200, headers={"content-type": "text/html"}, text="<html><title>T</title><body><article><p>" + "內文" * 100 + "</p></article></body></html>"), "ok"),
-    (httpx.Response(403), "blocked"),
-    (httpx.Response(200, headers={"content-type": "application/pdf"}, content=b"%PDF"), "not_html"),
-])
+@pytest.mark.parametrize(
+    "resp,status",
+    [
+        (
+            httpx.Response(
+                200,
+                headers={"content-type": "text/html"},
+                text="<html><title>T</title><body><article><p>"
+                + "內文" * 100
+                + "</p></article></body></html>",
+            ),
+            "ok",
+        ),
+        (httpx.Response(403), "blocked"),
+        (httpx.Response(200, headers={"content-type": "application/pdf"}, content=b"%PDF"), "not_html"),
+    ],
+)
 def test_fetch_page_status(resp, status):
     with httpx.Client(transport=httpx.MockTransport(lambda r: resp)) as c:
         assert fetch_page("https://a.com/x", c).status == status
 
+
 def test_timeout_is_error_not_crash():
-    def boom(r): raise httpx.ReadTimeout("t")
+    def boom(r):
+        raise httpx.ReadTimeout("t")
+
     with httpx.Client(transport=httpx.MockTransport(boom)) as c:
         assert fetch_page("https://a.com/x", c).status == "error"
+
 
 def test_fetch_due_pages_continues_after_failures(conn): ...  # 3 個網址其中 1 個 403 → 3 列 pages、計數正確
 ```

@@ -1,0 +1,33 @@
+# 題庫：一般消費者會問 AI 的問題。題目裡不放品牌名，才看得出 AI 自己推薦誰。
+# category: skincare（保養品）、tech（3C）
+
+- {id: skincare-01, category: skincare, text: 敏感肌適合哪款防曬？}
+- {id: skincare-02, category: skincare, text: 油性肌膚夏天用什麼洗面乳比較好？}
+- {id: skincare-03, category: skincare, text: 推薦平價又好用的保濕乳液}
+- {id: skincare-04, category: skincare, text: 痘痘肌可以用哪些保養品？}
+- {id: skincare-05, category: skincare, text: 30 歲開始抗老該用什麼精華液？}
+- {id: skincare-06, category: skincare, text: 卸妝油和卸妝水哪個好？有推薦的嗎？}
+- {id: skincare-07, category: skincare, text: 開架化妝水推薦}
+- {id: skincare-08, category: skincare, text: 哪款身體乳保濕效果最好？}
+- {id: skincare-09, category: skincare, text: 美白淡斑精華推薦哪幾款？}
+- {id: skincare-10, category: skincare, text: 乾燥脫皮適合用什麼面霜？}
+- {id: skincare-11, category: skincare, text: 粉刺和毛孔粗大要用什麼產品改善？}
+- {id: skincare-12, category: skincare, text: 男生入門保養品推薦}
+- {id: skincare-13, category: skincare, text: 眼霜真的有用嗎？推薦哪款？}
+- {id: skincare-14, category: skincare, text: 孕婦可以用的保養品推薦}
+- {id: skincare-15, category: skincare, text: 護唇膏哪款最滋潤？}
+- {id: tech-01, category: tech, text: 3 萬以內推薦哪台筆電？}
+- {id: tech-02, category: tech, text: 學生寫程式用的筆電推薦}
+- {id: tech-03, category: tech, text: 2 萬元以下拍照好的手機推薦}
+- {id: tech-04, category: tech, text: 降噪藍牙耳機推薦哪一款？}
+- {id: tech-05, category: tech, text: 平板要買哪一台？適合做筆記}
+- {id: tech-06, category: tech, text: 打電競遊戲的螢幕推薦}
+- {id: tech-07, category: tech, text: 機械鍵盤新手推薦}
+- {id: tech-08, category: tech, text: 運動手錶推薦，適合跑步}
+- {id: tech-09, category: tech, text: 掃地機器人哪個牌子好？}
+- {id: tech-10, category: tech, text: 行動電源推薦，輕便又大容量}
+- {id: tech-11, category: tech, text: 家用 Wi-Fi 路由器推薦}
+- {id: tech-12, category: tech, text: 入門微單眼相機推薦}
+- {id: tech-13, category: tech, text: 辦公用無線滑鼠推薦}
+- {id: tech-14, category: tech, text: 長輩用的手機推薦}
+- {id: tech-15, category: tech, text: 吹風機哪款不傷髮？}
