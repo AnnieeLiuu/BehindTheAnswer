@@ -15,6 +15,20 @@ BehindTheAnswer：同一個問題問 4 個 AI 搜尋（ChatGPT、Gemini、Google
 - **每個任務做完就停下來**：整理做了什麼，出 2～4 題確認理解的問題（為什麼這樣設計、某情況會怎樣、有什麼取捨），等回答、給回饋，確認懂了才進下一個任務。不要連續做多個任務。
 - 用繁體中文溝通。
 
+## 分支與合併
+
+- **`main` 永遠保持能用**：測試全部通過，不放做到一半的東西。
+- **開分支的時機**
+  - 每一期一個分支：`phase1-data-pipeline`、`phase2-...`。
+  - 期與期之間的獨立修正或小功能開短分支：`fix/<主題>`、`feat/<主題>`。
+- **可以直接改 `main`**：只改文件（README、CLAUDE.md、錯字），不動程式。
+- **合併回 `main` 的條件**
+  1. 該分支的任務全部完成，`uv run pytest` 與 `uv run ruff check .` 全部通過。
+  2. 整個分支做過一次審查。
+  3. 在 GitHub 開 Pull Request，說明做了什麼、為什麼。
+  4. **由使用者按合併**，Claude 不自己合併、不 force push `main`。
+- **合併之後**：更新本檔「目前進度」，刪除已合併的分支（本機與遠端）。
+
 ## 規則
 
 - commit 身分一律是 `AnnieeLiuu <111739778+AnnieeLiuu@users.noreply.github.com>`（per-repo 設定；clone 後要重設）。不要用這台電腦上的其他 GitHub 帳號。
