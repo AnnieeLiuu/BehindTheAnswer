@@ -1,7 +1,9 @@
 # BehindTheAnswer（AI 推薦透明度觀察站）設計文件
 
+> **已取代**：本文件（GEO 版）已停止，由 [2026-12-13 買房行情 chatbot 設計](2026-12-13-behindtheanswer-housing-design.md) 取代。保留作為專案轉向的歷史紀錄。
+
 - 日期：2026-12-07
-- 狀態：草稿，待核准
+- 狀態：已取代（2026-12-13）
 - 專案名稱：BehindTheAnswer（repo：AnnieeLiuu/BehindTheAnswer；Python 套件與 CLI：`bta`）
 
 ## 1. 意圖與動機
