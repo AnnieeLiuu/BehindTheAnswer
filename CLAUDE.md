@@ -5,7 +5,7 @@
 BehindTheAnswer：給首購族的買房行情 chatbot。用實價登錄與捷運站點等政府開放資料現算答案，每個答案背後的計算都攤開可查。
 
 - 設計文件：`docs/superpowers/specs/2026-12-13-behindtheanswer-housing-design.md`（最高依據）；GEO 版 `2026-12-07-...-design.md` 已取代，僅留作歷史
-- 第 1 期計畫：待撰寫（GEO 版舊計畫已刪除，見 git 歷史）
+- 第 1 期計畫：`docs/superpowers/plans/2026-12-13-phase1-housing-data.md`（草稿，待作者確認）
 - Python 套件與 CLI 名稱：`bta`；套件管理用 uv；測試 `uv run pytest`；lint `uv run ruff check .`
 
 ## 協作方式
