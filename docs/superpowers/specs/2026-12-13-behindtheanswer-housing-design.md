@@ -51,7 +51,7 @@
 
 ## 3. 限制
 
-- **零成本**：所有服務用免費方案（Neon、Gemini API 免費額度、Cloud Run 與 Cloudflare Pages 免費額度、GitHub Actions）。【作者決定】
+- **零成本**：所有服務用免費方案（Neon、Gemini API 免費額度、Cloud Run、GCS 與 Cloudflare Pages 免費額度、GitHub Actions）。GCP 需綁帳單帳戶，以免費區域＋預算警示控管。【作者決定】
 - 範圍：台北市＋新北市、買賣案件、近 5 年。【實作者判斷】
 - 語言：Python 3.12（uv、pytest、ruff，沿用現有骨架）；前端 React＋TypeScript。
 - 公開 demo 的 `/chat` 限流（每 IP 每天預設 20 次），並有全站每日上限，避免超過 Gemini 免費額度。【實作者判斷】
@@ -80,8 +80,10 @@
 
 ```text
 內政部實價登錄開放資料（季資料 CSV，台北＋新北，近 5 年）
-   ↓ 下載 → 解析 → 清理（見 5.3）
-地址地理編碼（見 5.4）→ transactions（含座標、地理編碼精度）
+   ↓ 下載 → 轉 Parquet（不清理，只統一編碼與欄位名）
+冷層：GCS gs://<bucket>/raw/city=…/year=…/quarter=…/*.parquet（只增不改，DuckDB 讀）
+   ↓ 清理（見 5.3）
+地址地理編碼（見 5.4）→ 熱層 transactions（含座標、地理編碼精度）
 捷運站點（TDX 或台北市開放資料）→ stations＋各線站序（line_stations）；計算每筆交易最近站與距離
    ↓
 Postgres（Neon）＋ PostGIS 或自算距離
@@ -92,6 +94,12 @@ Postgres（Neon）＋ PostGIS 或自算距離
 ```
 
 - 資料更新：GitHub Actions 每季（或手動）跑一次匯入；匯入可重跑，以交易編號去重。
+- **冷熱分層**【作者決定】（概念同作者的 pickforme 專案）：
+  - 冷層＝原始資料，從第 1 期就放 GCS（任何機器開發都讀得到），Parquet 依城市／年／季分區，只增不改；本機只當下載暫存。
+  - 熱層＝Neon，只放查詢要用的清理後資料、地理編碼快取、站點與站序；原始資料不進 Neon，以控制在免費容量內。
+  - 清理規則改版時，從冷層整批重建熱層；結果可重現。
+  - 熱層只保留近 5 年，較舊的季從熱層刪除即可（冷層仍有）。
+  - 冷層存取包在一個儲存介面後面：正式用 GCS，測試用本機暫存資料夾，單元測試不碰 GCS。
 
 ### 5.2 資料來源
 
@@ -108,7 +116,7 @@ Postgres（Neon）＋ PostGIS 或自算距離
 - **排除特殊交易**：備註含親友、員工、債務抵償、急買急賣、含增建或未登記建物等關鍵字者排除；排除規則列在設定檔，每筆排除記錄原因（供「背後的計算」顯示）。
 - 單位統一：平方公尺 → 坪（1 坪 = 3.30579 平方公尺）；金額以萬元顯示。
 - 民國年 → 西元日期；屋齡由建築完成年月與交易日期計算。
-- 原始列保留在 `raw_transactions`（只增不改），清理結果在 `transactions`，清理規則版本記在每筆資料上。
+- 原始列保留在冷層 Parquet（只增不改，見 5.1），清理結果在熱層 `transactions`；每筆記錄來源檔與列號（可從冷層追回原文）及清理規則版本。
 
 ### 5.4 地理編碼（已知最大風險）
 
@@ -180,6 +188,7 @@ Postgres（Neon）＋ PostGIS 或自算距離
 - 資料庫：Neon Postgres（`main` 正式、`dev` 開發、`test` 測試）；距離計算優先用 PostGIS（Neon 支援的話），否則用 haversine 自算；pgvector 放文件向量。
 - LLM：Gemini Flash 系列免費額度；模型寫在 `config/models.yaml`。
 - Embedding：Gemini embedding 免費額度（部署時不用把本機模型塞進容器）；若額度不夠改用本機開源多語模型（如 bge-m3）離線建索引。【實作者判斷】
+- 冷層儲存：Google Cloud Storage，bucket 開在 Always Free 適用區域（如 us-central1、Standard 類別），並設預算警示；讀取用 DuckDB／pyarrow。本機認證用 `gcloud auth application-default login`；GitHub Actions 用 Workload Identity Federation，不存金鑰檔。
 - 部署：後端 Cloud Run、前端 Cloudflare Pages，皆免費方案。
 - 可觀測：Langfuse 或 LangSmith 免費方案，後期、非必要。
 
@@ -187,7 +196,7 @@ Postgres（Neon）＋ PostGIS 或自算距離
 
 | 期 | 內容 | 完成時能展示 |
 |---|---|---|
-| 1 | 清掉 GEO 程式與依賴、資料庫 schema、實價登錄匯入與清理、地理編碼試驗與批次、捷運站點與各線站序、最近站計算（站數演算法留到第 2 期） | 一個乾淨可查的資料庫＋清理規則測試＋地理編碼成功率 |
+| 1 | 清掉 GEO 程式與依賴、GCS 冷層與儲存介面、資料庫 schema、實價登錄匯入與清理、地理編碼試驗與批次、捷運站點與各線站序、最近站計算（站數演算法留到第 2 期） | 一個乾淨可查的資料庫＋清理規則測試＋地理編碼成功率 |
 | 2 | 三個核心工具＋測試；每個工具開成一個 REST 端點（總覽 API，不另做儀表板頁）【實作者判斷】 | 用 API 查行情與相似成交 |
 | 3 | LangGraph agent、文件 RAG、text-to-SQL 備援、`/chat` 串流、評估報告 | 用 API 就能問答＋準確率報告 |
 | 4 | React 前端、限流、部署、README 作品說明 | 可點開的 demo |
