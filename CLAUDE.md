@@ -5,7 +5,7 @@
 BehindTheAnswer：同一個問題問 4 個 AI 搜尋（ChatGPT、Gemini、Google AI Overview、Google AI Mode），看它們推薦誰、根據什麼來源、彼此是否一致。
 
 - 設計文件：`docs/superpowers/specs/2026-12-07-behindtheanswer-design.md`（最高依據）
-- 第 1 期計畫：`docs/superpowers/plans/2026-12-07-phase1-data-pipeline.md`
+- 第 1 期計畫：待撰寫（GEO 版舊計畫已刪除，見 git 歷史）
 - Python 套件與 CLI 名稱：`bta`；套件管理用 uv；測試 `uv run pytest`；lint `uv run ruff check .`
 
 ## 協作方式
