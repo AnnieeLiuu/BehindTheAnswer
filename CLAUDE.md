@@ -2,9 +2,9 @@
 
 ## 專案
 
-BehindTheAnswer：同一個問題問 4 個 AI 搜尋（ChatGPT、Gemini、Google AI Overview、Google AI Mode），看它們推薦誰、根據什麼來源、彼此是否一致。
+BehindTheAnswer：給首購族的買房行情 chatbot。用實價登錄與捷運站點等政府開放資料現算答案，每個答案背後的計算都攤開可查。
 
-- 設計文件：`docs/superpowers/specs/2026-12-07-behindtheanswer-design.md`（最高依據）
+- 設計文件：`docs/superpowers/specs/2026-12-13-behindtheanswer-housing-design.md`（最高依據）；GEO 版 `2026-12-07-...-design.md` 已取代，僅留作歷史
 - 第 1 期計畫：待撰寫（GEO 版舊計畫已刪除，見 git 歷史）
 - Python 套件與 CLI 名稱：`bta`；套件管理用 uv；測試 `uv run pytest`；lint `uv run ruff check .`
 
@@ -38,7 +38,7 @@ BehindTheAnswer：同一個問題問 4 個 AI 搜尋（ChatGPT、Gemini、Google
 
 ## 目前進度
 
-- 分支：`phase1-data-pipeline`
-- 第 1 期：Task 1 ✅（專案骨架與題庫）
-- **下一步：Task 2（資料庫 schema 與存取層）**。開工前要先帶使用者一步步建立 Neon 專案與 `dev`、`test` 兩個分支，並把連線網址填進 `.env`（使用者不需要把網址貼給 Claude）。
+- 專案已從 GEO 轉向買房行情 chatbot（見新設計文件）。
+- **下一步：撰寫新的第 1 期計畫**，之後從 `main` 開 `phase1-housing-data` 分支，Task 1 為乾淨骨架。
+- 開始資料庫任務前，要先帶使用者一步步建立 Neon 專案與 `dev`、`test` 兩個分支，並把連線網址填進 `.env`（使用者不需要把網址貼給 Claude）；開始冷層任務前，帶使用者建立 GCP 專案、GCS bucket（免費區域）與預算警示。
 - 每完成一個任務，更新這一節。

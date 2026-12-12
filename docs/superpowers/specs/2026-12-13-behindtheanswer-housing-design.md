@@ -204,9 +204,10 @@ Postgres（Neon）＋ PostGIS 或自算距離
 ## 8. 從 GEO 版的過渡
 
 - 舊設計文件加註「已由本文件取代」，保留在 repo 中作為歷史。
-- `phase1-data-pipeline` 分支上的骨架保留（uv、pytest、ruff、`src/bta`）；移除 GEO 專用內容：`data/questions.yaml`、`config.py` 的題庫與平台常數、`openai`／`trafilatura` 等不再需要的依賴、`.env.example` 的 `OPENAI_API_KEY`／`SERPAPI_API_KEY`；舊的第 1 期計畫（GEO 版）直接刪除，需要時從 git 歷史查。
-- 新的第 1 期從 `phase1-data-pipeline` 的骨架分出新分支【實作者判斷】；第一個任務是移除 GEO 內容並更新 CLAUDE.md（改指向本文件為最高依據）。
-- 更新 README、CLAUDE.md、`pyproject.toml` 描述。
+- 舊的第 1 期計畫（GEO 版）直接刪除，需要時從 git 歷史查。
+- 新的第 1 期從 `main` 開新分支 `phase1-housing-data`，第一個任務從頭建乾淨的骨架（uv、pytest、ruff、`src/bta`），可參考舊分支的 `pyproject.toml`，但不帶 GEO 程式與依賴（`openai`、`trafilatura`、題庫等）。【作者決定】
+- 舊分支 `phase1-data-pipeline` 刪除（本機與遠端），需要時從 git 歷史查。
+- 更新 README、CLAUDE.md（改指向本文件為最高依據）。
 
 ## 9. 留給實作者的決定
 
