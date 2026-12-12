@@ -1,6 +1,6 @@
 # 第 1 期：資料基礎 Implementation Plan
 
-> **For agentic workers:** 一次只做一個 Task；每個 Task 照 TDD（先寫測試→跑一次看失敗→實作→跑到通過），做完就停下來跟作者確認（見 CLAUDE.md「協作方式」）。Steps 用 checkbox（`- [ ]`）追蹤。
+> **For agentic workers:** 本專案以學習為目的。一次只做一小步（一個概念），照 TDD（先寫測試→跑一次看失敗→實作→跑到通過），每一小步做完就停下來問作者概念題（見 CLAUDE.md「協作方式」）。每個 Task 開頭的「學習重點」是要確認作者懂的概念。Steps 用 checkbox（`- [ ]`）追蹤。
 
 **Goal:** 把台北市＋新北市近 5 年的成屋買賣實價登錄，變成一個乾淨、可追溯、可重建的資料庫：原始資料在 GCS 冷層，清理後的交易（含座標與最近捷運站）在 Neon 熱層；清理規則有測試，地理編碼有成功率報告。
 
@@ -61,6 +61,8 @@
 
 ### Task 1: 乾淨的專案骨架
 
+**學習重點：** uv 與 lock 檔的用途、`src/` layout 為什麼比平鋪好、設定從環境變數讀（12-factor）、pytest marker 隔離會花錢／連網的測試。
+
 **Files:**
 - Create: `pyproject.toml`、`.gitignore`、`.python-version`、`.env.example`、`README.md`
 - Create: `src/bta/__init__.py`、`src/bta/settings.py`、`src/bta/cli.py`
@@ -97,6 +99,8 @@ def test_cold_local_dir_is_path():
 ---
 
 ### Task 2: 冷層儲存介面（GCS／本機）
+
+**學習重點：** Protocol（介面）與依賴注入：為什麼測試能換成本機實作；物件儲存 vs 資料庫；「只增不改」怎麼用 GCS 的 generation precondition 做到；雲端認證（ADC）與為什麼不存金鑰檔。
 
 **開工前（帶作者做）：** 建 GCP 專案、綁帳單帳戶、設預算警示（例：US$1）、在 `us-central1` 建 Standard 類別 bucket、本機 `gcloud auth application-default login`、把 bucket 名稱填進 `.env` 的 `GCS_BUCKET`。
 
@@ -139,6 +143,8 @@ def test_gcs_roundtrip(): ...                           # 真的上傳、讀回�
 ---
 
 ### Task 3: 熱層 schema 與存取層（Neon）
+
+**學習重點：** schema 設計（主鍵、索引怎麼選）、upsert 與冪等性、為什麼不用 ORM、測試資料庫隔離、資料庫分支（Neon branch）。
 
 **開工前（帶作者做）：** 建 Neon 專案與 `dev`、`test` 兩個分支，連線網址填進 `.env` 的 `DATABASE_URL`、`TEST_DATABASE_URL`（不用貼給 Claude）。
 
@@ -190,6 +196,8 @@ def test_cold_file_recorded(conn): ...                 # 記錄前 False、記�
 
 ### Task 4: 下載季資料並寫入冷層
 
+**學習重點：** Parquet 欄式儲存 vs CSV、分區路徑（Hive-style partition）、原始資料為什麼全存字串、資料血緣（source_row）。
+
 **Files:**
 - Create: `src/bta/ingest.py`
 - Create: `tests/fixtures/moi/a_lvr_land_a.csv`（手做，約 10 列，格式模仿官方：第一列中文欄名、第二列英文欄名）
@@ -235,6 +243,8 @@ def test_ingest_season_skips_existing(tmp_path): ...  # MockTransport 回傳 fix
 ---
 
 ### Task 5: 清理規則（純函式）
+
+**學習重點：** 純函式為什麼好測、規則放設定檔＋版本號、「範圍外 drop」與「品質 exclude」的差別、領域知識（車位拆價、特殊交易）如何變成程式與測試。
 
 **Files:**
 - Create: `src/bta/cleaning.py`、`config/cleaning_rules.yaml`
@@ -290,6 +300,8 @@ def test_rules_file_loads_and_has_version(): ...
 
 ### Task 6: 冷層 → 熱層載入與重建
 
+**學習重點：** ETL／ELT、冪等重跑、從冷層重建（可重現性）、批次寫入與交易（transaction）大小、資料品質報告。
+
 **Files:**
 - Create: `src/bta/load.py`
 - Modify: `src/bta/cli.py`（`bta load --season 113S1`、`bta rebuild`、`bta prune`）
@@ -328,6 +340,8 @@ def test_every_row_traceable(conn, cold_with_fixture): ...          # 隨機抽�
 ---
 
 ### Task 7: 地址正規化與地理編碼試驗
+
+**學習重點：** 地理編碼與精度、快取作為主鍵設計、限流與重試（rate limit、exponential backoff）、先做小規模試驗再決定架構（用數據做決策）。
 
 **Files:**
 - Create: `src/bta/geocode.py`
@@ -373,6 +387,8 @@ def test_pilot_report_recommendation():
 
 ### Task 8: 批次地理編碼並連到交易
 
+**學習重點：** 長時間批次的可續跑設計（checkpoint）、去重降低外部呼叫量、批次失敗不中斷整體。
+
 **Files:**
 - Modify: `src/bta/geocode.py`、`src/bta/db.py`、`src/bta/cli.py`（`bta geocode --limit N`）
 - Test: `tests/test_geocode_batch.py`
@@ -400,6 +416,8 @@ def test_link_transactions(conn): ...       # 快取有座標後，交易的 geo
 ---
 
 ### Task 9: 捷運站點、各線站序、最近站
+
+**學習重點：** haversine 距離、為什麼路網要存站序（之後建圖算最短路徑）、轉乘站合併的資料建模、OAuth client credentials（TDX）。
 
 **開工前（帶作者做）：** 註冊 TDX 會員，把 Client ID／Secret 填進 `.env`。
 
@@ -440,6 +458,8 @@ def test_district_precision_skipped(conn): ...   # precision=district 的交易�
 ---
 
 ### Task 10: CI、每季自動匯入、README
+
+**學習重點：** CI 的角色、排程工作、Workload Identity Federation（keyless 認證）vs 服務帳號金鑰、GitHub Secrets。
 
 **開工前（帶作者做）：** 在 GCP 設 Workload Identity Federation 讓 GitHub Actions 能寫 bucket（不存金鑰檔）；把 `DATABASE_URL`（Neon `main` 分支）、`TEST_DATABASE_URL`、`NOMINATIM_USER_AGENT`、TDX 憑證放進 GitHub Secrets。
 
