@@ -33,7 +33,7 @@ BehindTheAnswer：給首購族的買房行情 chatbot。用實價登錄與捷運
 
 - commit 身分一律是 `AnnieeLiuu <111739778+AnnieeLiuu@users.noreply.github.com>`（per-repo 設定；clone 後要重設）。不要用這台電腦上的其他 GitHub 帳號。
 - `.env` 不進 git；機密只從環境變數讀。
-- 本專案從零開發，只借用公開的 GEO 產業概念；不引用任何其他公司的文件、程式碼或資料。
+- 本專案從零開發，只用政府開放資料與自己寫的程式；不引用任何其他公司的文件、程式碼或資料。
 - 資料庫用 Neon：`dev` 分支開發、`test` 分支跑測試（`TEST_DATABASE_URL`）。
 
 ## 目前進度
@@ -41,4 +41,10 @@ BehindTheAnswer：給首購族的買房行情 chatbot。用實價登錄與捷運
 - 專案已從 GEO 轉向買房行情 chatbot（見新設計文件）。
 - **下一步：撰寫新的第 1 期計畫**，之後從 `main` 開 `phase1-housing-data` 分支，Task 1 為乾淨骨架。
 - 開始資料庫任務前，要先帶使用者一步步建立 Neon 專案與 `dev`、`test` 兩個分支，並把連線網址填進 `.env`（使用者不需要把網址貼給 Claude）；開始冷層任務前，帶使用者建立 GCP 專案、GCS bucket（免費區域）與預算警示。
+- **平行工作線：共用 LLM harness（2026-12-16 決定）**
+  - 做一個共用的 LLM harness 套件，讓 PickForMe（`AnnieeLiuu/pickforme`）與本專案都建在它上面。
+  - 放在**獨立 repo**（不是 `bta.harness`），以免 PickForMe 依賴本專案。
+  - 做法是**從 PickForMe 既有程式抽出**（gateway／fallback、Langfuse tracing、eval runner；prompt／skill registry 只在本專案也會用到時才抽），不從零設計。
+  - 盤點文件在 PickForMe repo：`docs/plans/2026-12-16-harness-extraction-inventory.md`。建議順序：先在 PickForMe 補 characterization tests → tracing → gateway → eval runner。
+  - 下一步：依盤點文件 §H 的待決定問題與使用者逐題決定，再設計套件介面。第 1 期（資料管線）不呼叫 LLM，不受影響；harness 影響第 3 期（agent），在那之前要把本設計文件改成依賴 harness 套件。
 - 每完成一個任務，更新這一節。
