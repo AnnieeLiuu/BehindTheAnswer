@@ -22,7 +22,7 @@ BehindTheAnswer：給首購族的買房行情 chatbot。用實價登錄與捷運
 1. **開 issue**（寫第 N 期計畫時，把每個任務各開成一個 issue）：目標、為什麼這樣設計、驗收條件、**這個任務要學會的概念**。每期一個 milestone（例：「第 1 期：資料管線」）；label 用 `task`、`bug`、`learning`。
 2. **實作**：開分支、TDD；PR 描述寫 `Closes #N`。
 3. **考使用者**（做完、合併前）：出 2～4 題，使用者回答後給回饋；沒答好的部分補充說明並追問，確認懂了才算完成。
-4. **作答紀錄不公開**：題目、使用者的回答、回饋**不寫進 issue、PR 或本 repo 任何檔案**（repo 是公開的）。issue 只留任務本身與完成狀態。
+4. **作答紀錄不公開**：題目、使用者的回答、回饋**不寫進 issue、PR 或本 repo 任何檔案**（repo 是公開的）。issue 只留任務本身與完成狀態。作答紀錄寫進私人 repo `AnnieeLiuu/learning-notes`（本機 `../learning-notes`，格式見其 README）；寫之前先 pull，寫完 commit 並 push。
 
 只用在本專案；PickForMe 依它自己的 AGENTS.md。
 
