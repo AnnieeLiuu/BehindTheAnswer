@@ -33,6 +33,7 @@ BehindTheAnswer：給首購族的買房行情 chatbot。用實價登錄與捷運
 
 - commit 身分一律是 `AnnieeLiuu <111739778+AnnieeLiuu@users.noreply.github.com>`（per-repo 設定；clone 後要重設）。不要用這台電腦上的其他 GitHub 帳號。
 - `.env` 不進 git；機密只從環境變數讀。
+- **多台電腦開發**（家裡電腦、公司電腦）：開工前先 `git fetch` 並 pull 目前分支；本機落後遠端時，先同步再改東西。離開前 commit 並 push，不留只存在本機的工作。push 被拒時，先看遠端多了什麼，不 force push、不直接蓋掉。
 - 本專案從零開發，只用政府開放資料與自己寫的程式；不引用任何其他公司的文件、程式碼或資料。
 - 資料庫用 Neon：`dev` 分支開發、`test` 分支跑測試（`TEST_DATABASE_URL`）。
 
