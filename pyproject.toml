@@ -1,0 +1,39 @@
+[project]
+name = "bta"
+version = "0.1.0"
+description = "首購族買房行情 chatbot：用實價登錄現算答案並攤開計算過程"
+authors = [
+    { name = "AnnieeLiuu", email = "111739778+AnnieeLiuu@users.noreply.github.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "google-cloud-storage>=3.18.1",
+    "httpx>=0.29.0",
+    "psycopg[binary]>=3.3.10",
+    "pyarrow>=26.0.1",
+    "python-dotenv>=1.2.4",
+    "pyyaml>=6.0.5",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.9,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.7",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-m 'not db and not live'"
+markers = [
+    "db: needs the Neon test branch (TEST_DATABASE_URL)",
+    "live: calls real external services (network, may cost quota)",
+]
+
+[tool.ruff]
+line-length = 110
+# docs/ 裡的 Python 程式碼區塊是計畫用的示意寫法，不是要執行的程式，不套用 ruff。
+extend-exclude = ["docs"]
