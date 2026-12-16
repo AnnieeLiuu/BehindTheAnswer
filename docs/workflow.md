@@ -30,7 +30,8 @@ CLAUDE.md 只放每次都要知道的規則；細節在這裡。
   - 每一期一個分支：`phase1-housing-data`、`phase2-...`。
   - 期與期之間的獨立修正或小功能開短分支：`fix/<主題>`、`feat/<主題>`。
 - **分支與 issue 的連結**
-  - 單一 issue 的短分支，從 issue 建立，才會出現在 issue 側欄的 Development：`gh issue develop <N> --name fix/<主題> --checkout`。GitHub 不能把已存在的分支連到 issue。
+  - 單一 issue 的短分支，從 issue 建立就會自動連到 issue 側欄的 Development：`gh issue develop <N> --name fix/<主題> --checkout`。
+  - 已存在的分支（例如每期的長分支）只能在網頁上連結：issue 側欄 Development 旁的齒輪 → 選分支。API（`createLinkedBranch`）只能建立新分支，無法連結已存在的分支。
   - 每期的長分支對應多個 issue：每個 commit 訊息帶 `(#N)`，issue 時間軸會顯示該 commit；PR 描述逐一寫 `Closes #N`（整期的每個 issue 都要列），合併時一起關閉。
 - **可以直接改 `main`**：只改文件（README、CLAUDE.md、docs、錯字），不動程式。
 - **合併回 `main` 的條件**
