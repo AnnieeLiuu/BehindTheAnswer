@@ -1,0 +1,29 @@
+# Python / 工具
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# 機密
+.env
+.env.*
+!.env.example
+*credentials*.json
+*-key.json
+
+# 資料（冷層在 GCS；本機只是下載暫存）
+data/cache/
+*.duckdb
+*.parquet
+!tests/fixtures/**/*.parquet
+
+# 前端（第 4 期）
+node_modules/
+dist/
+
+# Claude / superpowers 工作檔
+.superpowers/
+
+# 系統
+Thumbs.db
