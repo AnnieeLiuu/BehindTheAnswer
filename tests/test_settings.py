@@ -6,9 +6,10 @@ from bta.settings import Settings
 
 
 def test_from_env_reads_values():
-    s = Settings.from_env({"DATABASE_URL": "postgresql://x", "BTA_GCS_BUCKET": "b"})
+    s = Settings.from_env({"DATABASE_URL": "postgresql://x", "BTA_GCS_BUCKET": "b", "BTA_GCP_PROJECT": "p"})
     assert s.database_url == "postgresql://x"
     assert s.gcs_bucket == "b"
+    assert s.gcp_project == "p"
     assert s.tdx_client_id is None
 
 

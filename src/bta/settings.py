@@ -21,6 +21,7 @@ class Settings:
     database_url: str | None = field(default=None, repr=False)
     test_database_url: str | None = field(default=None, repr=False)
     gcs_bucket: str | None = None
+    gcp_project: str | None = None
     tdx_client_id: str | None = None
     tdx_client_secret: str | None = field(default=None, repr=False)
 
@@ -30,6 +31,7 @@ class Settings:
             database_url=_get(env, "DATABASE_URL"),
             test_database_url=_get(env, "TEST_DATABASE_URL"),
             gcs_bucket=_get(env, "BTA_GCS_BUCKET"),
+            gcp_project=_get(env, "BTA_GCP_PROJECT"),
             tdx_client_id=_get(env, "TDX_CLIENT_ID"),
             tdx_client_secret=_get(env, "TDX_CLIENT_SECRET"),
         )
