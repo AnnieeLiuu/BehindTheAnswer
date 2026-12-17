@@ -1,0 +1,4 @@
+# hook 一律用 LF，否則 Windows checkout 後 `set -e\r` 會出錯
+.githooks/* text eol=lf
+# 測試用的原始資料檔不做換行轉換，保持與官方檔案位元組一致
+tests/fixtures/** -text

@@ -1,0 +1,10 @@
+#!/bin/sh
+# 與 CI 的 check job 跑同樣的檢查；不跑 db／live 測試，所以永遠不碰外部系統。
+# 注意：檢查的是目前的工作目錄，不是要 push 的 commit。push 前請先 commit 乾淨。
+set -e
+echo "pre-push: ruff check"
+uv run --frozen ruff check .
+echo "pre-push: ruff format --check"
+uv run --frozen ruff format --check .
+echo "pre-push: pytest"
+uv run --frozen pytest -q

@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    # 與 .githooks/pre-push 跑同樣的檢查。刻意不設任何 secret：單元測試不該需要它們。
+    name: check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
+      - name: Install dependencies (locked)
+        run: uv sync --locked
+      - name: Ruff lint
+        run: uv run --frozen ruff check .
+      - name: Ruff format
+        run: uv run --frozen ruff format --check .
+      - name: Pytest (unit tests only)
+        run: uv run --frozen pytest -q
+
+  db:
+    # 只連 Neon test 分支。Task 7 建好資料庫與 secret 後才打開。
+    name: db
+    if: false
+    runs-on: ubuntu-latest
+    needs: check
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
+      - name: Install dependencies (locked)
+        run: uv sync --locked
+      - name: Pytest (db tests, Neon test branch only)
+        env:
+          TEST_DATABASE_URL: ${{ secrets.TEST_DATABASE_URL }}
+        run: uv run --frozen pytest -m "db and not live" -q
