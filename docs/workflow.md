@@ -53,7 +53,7 @@ CLAUDE.md 只放每次都要知道的規則；細節在這裡。
 - **可以直接改 `main`**：只改文件（README、CLAUDE.md、docs、錯字），不動程式。
 - **合併回 `main` 的條件**
   1. 該分支的任務全部完成，`uv run pytest`、`uv run ruff check .`、`uv run ruff format --check .` 全部通過，CI 綠燈。
-  2. 整個分支做過一次審查。
+  2. 整個分支做過一次審查，而且開 PR 前跑過 `/code-review`（找 bug 與違反 CLAUDE.md 的地方）和 `/security-review`（機密外洩、注入等安全問題）。找到的問題逐條處理：修正（照 TDD，先寫能重現的測試），或在 PR 描述寫明不處理的理由。
   3. 在 GitHub 開 Pull Request，說明做了什麼、為什麼。
   4. **由使用者按合併**。Claude 不自己合併、不 force push `main`。
 - **合併之後**：更新 CLAUDE.md「目前進度」，刪除已合併的分支（本機與遠端）。
