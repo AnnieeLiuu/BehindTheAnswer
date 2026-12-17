@@ -69,3 +69,21 @@ def test_block_external_clears_secret_env_vars(name):
 def test_db_marked_tests_are_not_blocked():
     # 不連線，只確認守門沒有套用在 db 測試上
     assert not getattr(socket.getaddrinfo, "_bta_blocked", False)
+
+
+def test_guard_clears_every_env_var_settings_reads():
+    # 用一個會記錄被讀取鍵名的 Mapping 呼叫 from_env，自動得到 Settings 讀的所有環境變數；
+    # 之後新增設定卻忘了加進清除清單，這個測試就會失敗。
+    class Recorder(dict):
+        def __init__(self):
+            super().__init__()
+            self.keys_read = set()
+
+        def get(self, key, default=None):
+            self.keys_read.add(key)
+            return default
+
+    env = Recorder()
+    bta.settings.Settings.from_env(env)
+    assert env.keys_read, "from_env 應該透過 get() 讀取環境變數"
+    assert env.keys_read <= set(SECRET_ENV_VARS), f"漏掉：{env.keys_read - set(SECRET_ENV_VARS)}"
