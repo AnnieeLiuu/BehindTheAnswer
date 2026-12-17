@@ -39,7 +39,7 @@ BehindTheAnswer：給首購族的買房行情 chatbot。用實價登錄與捷運
 
 只寫現在的狀態，最多 10 行；做完的事看 git 紀錄與 issue。
 
-- 第 1 期進行中：分支 `phase1-housing-data`，milestone「第 1 期：資料管線」，issue #N 對應 Task N。Task 0–3 ✅；**下一步 Task 4（#4）**。
+- 第 1 期進行中：分支 `phase1-housing-data`，milestone「第 1 期：資料管線」，issue #N 對應 Task N。Task 0–4 ✅；**下一步 Task 5（#5）**。
 - 計畫末尾的 4 個待決事項先照初版預設，Task 9 跑出排除報告後定案。
 - 舊 GEO 骨架保存在 tag `archive/geo-phase1`（分支已刪）。
 - 平行工作線：共用 LLM harness，從 PickForMe 抽出，目前在 PickForMe 那邊補測試與修正。見 `docs/workflow.md`。
