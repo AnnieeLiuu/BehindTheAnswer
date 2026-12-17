@@ -16,7 +16,7 @@ BehindTheAnswer：給首購族的買房行情 chatbot。用實價登錄與捷運
 - 用繁體中文溝通。
 - **一次只做一個任務。** 開工前用幾句話說明這一步做什麼、為什麼這樣設計。
 - 照計畫用 TDD：先寫測試、跑一次看它失敗、再寫程式、跑到通過。測試結果原樣呈現。
-- **每個任務做完就停下來考使用者**（2～4 題），確認懂了才進下一個任務。作答紀錄只寫進私人 repo `learning-notes`，不寫進本 repo、issue 或 PR。見 `docs/workflow.md`。
+- **每個任務做完就停下來考使用者**：面試題形式、問設計與取捨，題數依與 AI engineer 的相關程度（見 `docs/workflow.md`「小測驗方式」）。作答紀錄只寫進私人 repo `learning-notes`，不寫進本 repo、issue 或 PR。見 `docs/workflow.md`。
 - **每個任務一個 GitHub issue**，每期一個 milestone。見 `docs/workflow.md`。
 - **計畫動工前要經過獨立 subagent 審查**，審查紀錄附在計畫末尾。見 `docs/workflow.md`。
 
