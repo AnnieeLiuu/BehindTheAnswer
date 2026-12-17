@@ -772,7 +772,8 @@ def test_only_road_precision_keys_get_nearest_station(db_conn, seed_geocodes_and
 - [ ] **Step 2：跑測試確認失敗** → FAIL
 - [ ] **Step 3：實作 `nearest.py`、db 函式、CLI**
 - [ ] **Step 4：跑測試確認通過** → PASS；實際跑 `uv run bta stations nearest`
-- [ ] **Step 5：Commit**；更新 CLAUDE.md「目前進度」與 README；開 PR（做了什麼、為什麼、`docs/geocoding_pilot.md` 的結論），由使用者按合併
+- [ ] **Step 5：README 加資料管線流程圖**：用 Mermaid `flowchart`（GitHub 會直接畫成圖），依實際完成的程式畫出：實價登錄下載 → 冷層 GCS（Parquet，只增不改）→ 清理（規則版本、排除原因）→ 熱層 Neon → 地址 key → Nominatim 地理編碼（快取）→ 最近捷運站（TDX 站點與站序）。每個方塊標出對應的模組（例：`bta.raw_ingest`）。在 GitHub 上打開 README 確認圖有正確顯示。
+- [ ] **Step 6：Commit**；更新 CLAUDE.md「目前進度」與 README；開 PR（做了什麼、為什麼、`docs/geocoding_pilot.md` 的結論；PR 描述逐一寫 `Closes #1`～`Closes #13`），由使用者按合併
 
 ---
 
