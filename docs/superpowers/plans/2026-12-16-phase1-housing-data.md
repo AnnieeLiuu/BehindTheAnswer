@@ -785,6 +785,8 @@ def test_only_road_precision_keys_get_nearest_station(db_conn, seed_geocodes_and
 - **DuckDB（偏離 §5.1、§6）**：DuckDB 直接讀 `gs://` 需要 HMAC 金鑰（開工時再查文件確認），和「不存金鑰檔」衝突；本期由 `ColdStore` 下載 bytes、pyarrow 讀取。DuckDB 留給手動探索資料。
 - **PostGIS（偏離 §6「優先 PostGIS」）**：本期只需要「每個地址的最近站」，站點約一百多個，Python 算即可；第 2 期做半徑查詢時再評估。
 
+- **「階段檢查」skill（第 1 期結束後的獨立任務）**：`/code-review`、`/security-review` 只檢查「做對了沒」，不會發現「該做但沒做」（例如 README 流程圖）。做法：讀外部清單補盲點（Google《The ML Test Score》、OWASP Top 10 for LLM Applications、Google SRE Production Readiness Review、Anthropic 官方 `deploy-checklist` skill），合併本專案實際漏掉過的事（README 流程圖、測試寫入正式 DB、ADC quota project）與 JD 要求，每項標出處，寫成 `.claude/skills/phase-check/`，先對第 1 期跑一次。開發中想到「之後也該檢查」的項目，先記在這一條底下。
+
 ## 待使用者決定
 
 數字為 114S2 台北／新北「房地交易＋允許建物型態」（台北 4,594、新北 10,311 筆）。Task 9 Step 5 跑完會有正式的 `BuildReport`，屆時再定案；改規則只要改 YAML 並把 `version` 加 1。
