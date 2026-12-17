@@ -1,6 +1,6 @@
 # 系統架構
 
-給開發與面試準備對照用。依據：設計文件 `docs/superpowers/specs/2026-12-13-behindtheanswer-housing-design.md`。
+快速掌握系統全貌用。依據：設計文件 `docs/superpowers/specs/2026-12-13-behindtheanswer-housing-design.md`。
 每期結束時更新「完成狀態」。✅ 已完成　🔨 進行中　⏳ 尚未開始
 
 ## 1. 全貌：四層
