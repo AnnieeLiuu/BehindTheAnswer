@@ -27,3 +27,6 @@ dist/
 
 # 系統
 Thumbs.db
+
+# 個人編輯器設定（例如 python.terminal.useEnvFile 會把 .env 載入終端機），不進版控
+.vscode/
