@@ -1,0 +1,19 @@
+# 清理規則：改規則就改這裡，並把 version 加 1（重建時才分得出是哪一版規則算出來的）。
+# 括號內數字是 114S2 台北／新北住宅類筆數，供日後定案參考（見第 1 期計畫「待使用者決定」）。
+version: 1
+window_years: 5
+allowed_building_types:            # 114S2 的建物型態只有 5 種值；套房在舊季別才出現
+  - 住宅大樓(11層含以上有電梯)
+  - 華廈(10層含以下有電梯)
+  - 公寓(5樓含以下無電梯)
+  - 套房(1房1廳1衛)
+allowed_main_uses: [住家用, 集合住宅]
+note_exclusions:
+  - {reason: presale_split, keywords: [預售屋、或土地及建物分件登記]}      # 968／3660
+  - {reason: related_party, keywords: [親友, 員工, 共有人, 特殊關係, 配偶]}
+  - {reason: debt, keywords: [債務, 債權]}
+  - {reason: urgent_sale, keywords: [急買急賣]}
+  - {reason: partial_share, keywords: [持分]}                               # 15／11
+  - {reason: special_transaction, keywords: [瑕疵, 民情風俗, 政府機關標讓售, 都更, 重劃]}   # 15／17
+  - {reason: extension, keywords: [增建, 頂樓加蓋]}                         # 1303／1790
+  - {reason: unregistered_building, keywords: [未登記建物]}
