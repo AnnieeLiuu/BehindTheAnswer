@@ -12,7 +12,7 @@ flowchart TB
         RAW --> COLD[("冷層 GCS<br/>原始 Parquet，只增不改<br/>bta.cold_store ✅")]
         COLD --> CLEAN["清理<br/>bta.cleaning ✅ units／⏳ rules<br/>規則在 YAML、有版本"]
         CLEAN --> HOT[("熱層 Neon Postgres<br/>transactions／exclusions<br/>bta.db ⏳")]
-        HOT --> ADDR["地址 → 路段 key<br/>bta.geo.address ⏳"]
+        HOT --> ADDR["地址 → 路段 key<br/>bta.geo.address ✅"]
         ADDR --> GEO["地理編碼<br/>Nominatim＋永久快取 ⏳"]
         TDX["TDX 捷運站點與站序 ⏳"] --> NEAR["最近捷運站 ⏳"]
         GEO --> NEAR
@@ -97,4 +97,4 @@ sequenceDiagram
 
 ## 4. 目前在哪裡
 
-第 1 期（資料層）：Task 0–4 ✅，接下來是地址 key（Task 5）、清理規則（Task 6）、資料庫（Task 7）。
+第 1 期（資料層）：Task 0–5 ✅，接下來是清理規則（Task 6）、資料庫（Task 7）。
